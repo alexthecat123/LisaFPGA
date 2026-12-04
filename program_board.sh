@@ -622,46 +622,13 @@ step "Get ESProFile Firmware"
 ESPROFILE_DIR="$SCRIPT_DIR/ESProFile"
 if [[ -d "$ESPROFILE_DIR/.git" ]]; then
     info "ESProFile repo already exists locally, pulling latest..."
+    # Older versions of this script patched the PinDefs includes in
+    # ESProFile.ino; discard that so it doesn't block the pull.
+    git -C "$ESPROFILE_DIR" checkout -- sw/ESProFile/ESProFile.ino
     git -C "$ESPROFILE_DIR" pull
 else
     info "Cloning ESProFile repo..."
     git clone https://github.com/alexthecat123/ESProFile.git "$ESPROFILE_DIR"
-fi
-
-# Edit ESProFile.ino: ensure LisaFPGA pin defs are active, not standalone ones.
-ESPROFILE_INO="$ESPROFILE_DIR/sw/ESProFile/ESProFile.ino"
-[[ -f "$ESPROFILE_INO" ]] || die "ESProFile.ino not found at $ESPROFILE_INO"
-
-patch_includes() {
-    local ino="$1"
-    local content
-    content=$(< "$ino")
-
-    # Comment out standalone #include "PinDefs_ESProFile.h"
-    content=$(echo "$content" | sed \
-        's|^\(#include "PinDefs_ESProFile\.h"\)|//\1|')
-    # Uncomment #include "PinDefs_LisaFPGA.h" (handles both // and /* forms)
-    content=$(echo "$content" | sed \
-        's|^//\s*\(#include "PinDefs_LisaFPGA\.h"\)|\1|')
-    # Handle block-comment form: /* #include... */
-    content=$(echo "$content" | sed \
-        's|/\*\s*\(#include "PinDefs_LisaFPGA\.h"\)\s*\*/|\1|')
-
-    echo "$content" > "$ino"
-}
-
-info "Patching ESProFile.ino for LisaFPGA pindefs..."
-patch_includes "$ESPROFILE_INO"
-
-# Verify
-if grep -q '^#include "PinDefs_LisaFPGA.h"' "$ESPROFILE_INO" && \
-   ! grep -q '^#include "PinDefs_ESProFile.h"' "$ESPROFILE_INO"; then
-    ok "Patch succeeded!"
-else
-    warn "Could not auto-patch ESProFile.ino! Edit $ESPROFILE_INO and do the following:"
-    warn "  Uncomment: #include \"PinDefs_LisaFPGA.h\""
-    warn "  Comment out: #include \"PinDefs_ESProFile.h\""
-    grep -n "PinDefs" "$ESPROFILE_INO" | head -10 || true
 fi
 
 step "Compile/Upload ESProFile Firmware"
