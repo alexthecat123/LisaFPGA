@@ -9,7 +9,7 @@ Here are some links to different parts of this document depending on what you wa
 - [I need to update my board's firmware.](#programmingupdating-the-firmware)
 - [I want to buy a board or fabricate my own PCBs.](#buying-or-building-a-board)
 - [I want to learn how to build the LisaFPGA code from source.](#building-the-code-yourself)
-- [I need troubleshooting help.](https://github.com/alexthecat123/LisaFPGA/FAQ.md)
+- [I need troubleshooting help.](https://github.com/alexthecat123/LisaFPGA/blob/main/FAQ.md)
 
 # Table of Contents
 - [Introduction](#introduction)
